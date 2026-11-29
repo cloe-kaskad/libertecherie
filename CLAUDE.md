@@ -1,0 +1,1 @@
+Ce dépôt est autonome : pas de BRIEF.md, specs, prompts ni design à chercher. Site statique publié par Netlify depuis la branche main. Ne jamais utiliser le tiret cadratin (—) dans les textes du site. Liens internes sans .html (ex. /femmes-et-argent).
