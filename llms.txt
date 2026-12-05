@@ -33,6 +33,7 @@ Rebecca Amsellem, Juliette Ray, Eva Sadoun, Maëlle Caravaca, Léa Lejeune, Eve 
 ## Pages
 - [Accueil](https://libertecherie.paris/): le studio, les formats, les thématiques, les invitées, les créatrices
 - [Événements](https://libertecherie.paris/evenements): dates à venir, réservation, événements passés
+- [La Boutique](https://libertecherie.paris/boutique): casquette brodée, cabas, tote bag, chaussettes, t-shirt Virginia Woolf, cartes postales et affiches, dessinés et imprimés à Paris ; livraison en France ou retrait à Paris
 - [Les lettres](https://libertecherie.paris/lettres): archive de la newsletter et toolbox (aperçu libre, lecture complète pour les abonnées)
 - [Newsletter](https://libertecherie.paris/newsletter): inscription
 - [Médiathèque](https://libertecherie.paris/mediatheque): sélection culturelle par thème (abonnées)

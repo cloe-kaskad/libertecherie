@@ -1,0 +1,359 @@
+{
+  "devise": "EUR",
+  "livraison": {
+    "colissimo": {
+      "nom": "Colissimo, France",
+      "prix": 550,
+      "detail": "Livraison à domicile, en France uniquement."
+    },
+    "courrier": {
+      "nom": "Envoi par courrier, France",
+      "prix": 200,
+      "detail": "Pour les commandes de cartes postales seules.",
+      "seulementPour": [
+        "carte"
+      ]
+    },
+    "retrait": {
+      "nom": "Retrait à Kaskad République",
+      "prix": 0,
+      "detail": "5 rue Bouchardon, Paris 10e. On vous écrit quand c'est prêt."
+    }
+  },
+  "produits": [
+    {
+      "id": "casquette",
+      "nom": "Casquette brodée",
+      "court": "Bordeaux, brodée rouge",
+      "prix": 2500,
+      "accroche": "Pour les jours où l'on préfère que ce soit écrit.",
+      "description": "Une casquette bordeaux brodée « Liberté, Chérie ! » en rouge, d'après le dessin de l'une des fondatrices. Œillets d'aération cousus, sangle en tissu réglable à boucle à l'arrière.",
+      "details": [
+        [
+          "Matière",
+          "100 % coton brossé épais"
+        ],
+        [
+          "Taille",
+          "Unique, réglable"
+        ],
+        [
+          "Fabrication",
+          "Brodée en France, près de Paris"
+        ]
+      ],
+      "photos": [
+        "casquette-1",
+        "casquette-2",
+        "casquette-3",
+        "casquette-4"
+      ]
+    },
+    {
+      "id": "cabas",
+      "nom": "Cabas XXL bordeaux",
+      "court": "Coton recyclé épais, double anses",
+      "prix": 3000,
+      "accroche": "Assez grand pour un week-end, une pile de livres ou une vie un peu chargée.",
+      "description": "Le grand cabas bordeaux qui suit partout : marché, bureau, train du vendredi soir. Coton épais qui se tient, anses longues pour le porter à l'épaule.",
+      "details": [
+        [
+          "Matière",
+          "Coton recyclé épais, 400 g"
+        ],
+        [
+          "Dimensions",
+          "61 × 38,5 cm, anses de 60 cm"
+        ],
+        [
+          "Fabrication",
+          "Imprimé en France, près de Paris"
+        ]
+      ],
+      "photos": [
+        "cabas-1",
+        "cabas-2",
+        "cabas-3",
+        "cabas-4"
+      ]
+    },
+    {
+      "id": "tote",
+      "nom": "Tote bag rose",
+      "court": "Coton bio, lettrage rouge",
+      "prix": 1200,
+      "accroche": "Rose poudré, écrit à la main, porté tous les jours.",
+      "description": "Le tote bag de la communauté : rose poudré, lettrage rouge dessiné à la main, anses longues et renforcées.",
+      "details": [
+        [
+          "Matière",
+          "Coton biologique, 160 g/m²"
+        ],
+        [
+          "Dimensions",
+          "37 × 42 cm, anses de 65 cm"
+        ],
+        [
+          "Fabrication",
+          "Imprimé en France, près de Paris"
+        ]
+      ],
+      "photos": [
+        "tote-1",
+        "tote-2",
+        "tote-3"
+      ]
+    },
+    {
+      "id": "chaussettes",
+      "nom": "Chaussettes rouge et blanc",
+      "court": "Esprit sport rétro",
+      "prix": 1200,
+      "accroche": "Un slogan sous le pied, pour avancer.",
+      "description": "Des chaussettes de sport blanches à rayures rouges et roses, « Liberté, Chérie ! » sur la tige et un petit mot sous le pied. Haut élastique, elles tiennent toute la journée.",
+      "details": [
+        [
+          "Matière",
+          "Coton, haut élastique"
+        ],
+        [
+          "Taille",
+          "Unique, du 36 au 41"
+        ],
+        [
+          "Fabrication",
+          "Fabriquées en Europe"
+        ]
+      ],
+      "photos": [
+        "chaussettes-1",
+        "chaussettes-2",
+        "chaussettes-3",
+        "chaussettes-4"
+      ]
+    },
+    {
+      "id": "tshirt",
+      "nom": "T-shirt Virginia Woolf",
+      "court": "Coton bio écru, citation rouge",
+      "prix": 2500,
+      "accroche": "« There is no gate, no lock, no bolt that you can set upon the freedom of my mind. »",
+      "description": "La phrase de Virginia Woolf dans Une chambre à soi, imprimée en rouge sur un coton écru. Pour rappeler, à qui le lit, que la liberté de l'esprit ne se ferme pas à clé.",
+      "details": [
+        [
+          "Matière",
+          "100 % coton biologique, 180 g"
+        ],
+        [
+          "Couleur",
+          "Écru (off white), impression rouge"
+        ],
+        [
+          "Fabrication",
+          "Imprimé en France, près de Paris"
+        ]
+      ],
+      "photos": [
+        "tshirt-1",
+        "tshirt-2",
+        "tshirt-3",
+        "tshirt-4"
+      ],
+      "choix": [
+        {
+          "nom": "Taille",
+          "valeurs": [
+            "M",
+            "L"
+          ],
+          "aide": "Coupe femme. Entre deux tailles, prenez la plus grande."
+        }
+      ]
+    },
+    {
+      "id": "carte",
+      "nom": "Carte postale A6",
+      "court": "Papier texturé 300 g",
+      "prix": 250,
+      "accroche": "À glisser dans une enveloppe, sur un frigo ou entre deux pages.",
+      "description": "Huit modèles, en rouge, rose ou blanc, pour dire ce qu'on n'ose pas toujours dire à voix haute. Dos vierge, pour écrire la suite.",
+      "details": [
+        [
+          "Papier",
+          "Olin Rough 300 g, mat et texturé"
+        ],
+        [
+          "Format",
+          "A6, 10,5 × 14,8 cm, dos vierge"
+        ],
+        [
+          "Fabrication",
+          "Conçue et imprimée à Paris"
+        ]
+      ],
+      "photos": [
+        "carte-1",
+        "carte-2"
+      ],
+      "choix": [
+        {
+          "nom": "Modèle",
+          "valeurs": [
+            "N°1 · Lettrage rose",
+            "N°2 · Ainsi soit-elle",
+            "N°3 · Rayures",
+            "N°4 · Eau fraîche",
+            "N°5 · On le devient",
+            "N°6 · Rouge",
+            "N°7 · Trio",
+            "N°8 · Fanion"
+          ],
+          "aide": "Les modèles sont numérotés sur les photos."
+        }
+      ]
+    },
+    {
+      "id": "affiche",
+      "nom": "Affiche A5",
+      "court": "Papier texturé 300 g",
+      "prix": 500,
+      "accroche": "Un petit format qui tient tout un mur.",
+      "description": "Une affiche dessinée par l'une des fondatrices, à punaiser au-dessus du bureau ou à encadrer pour quelqu'un qui en a besoin.",
+      "details": [
+        [
+          "Papier",
+          "Olin Rough 300 g, mat et texturé"
+        ],
+        [
+          "Format",
+          "A5, 14,8 × 21 cm, dos vierge"
+        ],
+        [
+          "Fabrication",
+          "Conçue et imprimée à Paris"
+        ]
+      ],
+      "photos": [
+        "affiche-1",
+        "affiche-2",
+        "affiche-3",
+        "affiche-4",
+        "affiche-5"
+      ],
+      "choix": [
+        {
+          "nom": "Modèle",
+          "valeurs": [
+            "N°1 · Rayures",
+            "N°2 · Trio",
+            "N°3 · Rouge",
+            "N°4 · Fanion"
+          ],
+          "aide": "Les modèles sont numérotés sur les photos."
+        }
+      ]
+    }
+  ],
+  "packs": [
+    {
+      "id": "pack-mere-noel",
+      "nom": "Pack Mère Noël",
+      "saison": "noel",
+      "prix": 3700,
+      "accroche": "Le t-shirt Virginia Woolf, les chaussettes et deux cartes à écrire : de quoi gâter quelqu'un de la tête aux pieds.",
+      "contenu": [
+        {
+          "id": "tshirt",
+          "qte": 1
+        },
+        {
+          "id": "chaussettes",
+          "qte": 1
+        },
+        {
+          "id": "carte",
+          "qte": 2
+        }
+      ],
+      "choix": [
+        {
+          "nom": "Taille du t-shirt",
+          "valeurs": [
+            "M",
+            "L"
+          ],
+          "aide": "Coupe femme. Entre deux tailles, prenez la plus grande."
+        },
+        {
+          "nom": "Première carte",
+          "valeurs": [
+            "N°1 · Lettrage rose",
+            "N°2 · Ainsi soit-elle",
+            "N°3 · Rayures",
+            "N°4 · Eau fraîche",
+            "N°5 · On le devient",
+            "N°6 · Rouge",
+            "N°7 · Trio",
+            "N°8 · Fanion"
+          ]
+        },
+        {
+          "nom": "Deuxième carte",
+          "valeurs": [
+            "N°1 · Lettrage rose",
+            "N°2 · Ainsi soit-elle",
+            "N°3 · Rayures",
+            "N°4 · Eau fraîche",
+            "N°5 · On le devient",
+            "N°6 · Rouge",
+            "N°7 · Trio",
+            "N°8 · Fanion"
+          ],
+          "aide": "Les modèles sont numérotés sur les photos."
+        }
+      ],
+      "visuel": "pack-mere-noel",
+      "photos": [
+        "pack-mere-noel",
+        "tshirt-1",
+        "chaussettes-1",
+        "carte-2"
+      ]
+    },
+    {
+      "id": "pack-cherie-christmas",
+      "nom": "Pack Chérie Christmas",
+      "saison": "noel",
+      "prix": 1400,
+      "accroche": "Le tote bag rose et une affiche à choisir : le petit cadeau qui fait son effet sous le sapin.",
+      "contenu": [
+        {
+          "id": "tote",
+          "qte": 1
+        },
+        {
+          "id": "affiche",
+          "qte": 1
+        }
+      ],
+      "choix": [
+        {
+          "nom": "Modèle de l'affiche",
+          "valeurs": [
+            "N°1 · Rayures",
+            "N°2 · Trio",
+            "N°3 · Rouge",
+            "N°4 · Fanion"
+          ],
+          "aide": "Les modèles sont numérotés sur les photos."
+        }
+      ],
+      "visuel": "pack-cherie-christmas",
+      "photos": [
+        "pack-cherie-christmas",
+        "tote-1",
+        "affiche-1"
+      ]
+    }
+  ]
+}

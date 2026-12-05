@@ -33,6 +33,12 @@
   to = "/.netlify/functions/evenements"
   status = 200
 
+# Boutique : POST /api/checkout → fonction checkout (Stripe Checkout)
+[[redirects]]
+  from = "/api/checkout"
+  to = "/.netlify/functions/checkout"
+  status = 200
+
 # Ancienne page d'accès : la toolbox s'ouvre désormais directement en aperçu
 [[redirects]]
   from = "/lettres-acces"
