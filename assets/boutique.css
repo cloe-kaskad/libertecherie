@@ -99,7 +99,7 @@
   position: absolute; margin: 0; background: var(--blanc); padding: 8px 8px 28px; border-radius: 4px;
   box-shadow: 0 24px 50px rgba(46,0,2,.35);
 }
-.bq-hero-photo img { display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 30%; border-radius: 2px; background: var(--gris); }
+.bq-hero-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 30%; border-radius: 2px; background: var(--gris); }
 .bq-hero-photo-a { width: 58%; left: 4%; top: 0; transform: rotate(-4deg); z-index: 1; }
 .bq-hero-photo-b { width: 50%; right: 2%; top: 22%; transform: rotate(5deg); z-index: 2; }
 .bq-bow { position: absolute; width: 96px; top: -10px; left: 42%; z-index: 3; filter: drop-shadow(0 6px 10px rgba(46,0,2,.35)); }
