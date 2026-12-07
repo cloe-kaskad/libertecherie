@@ -67,13 +67,6 @@
     radial-gradient(ellipse 50% 60% at 10% 100%, rgba(230, 54, 29, .25), transparent 70%),
     var(--bordeaux);
 }
-.bq-hero-deco { position: absolute; inset: 0; pointer-events: none; }
-.bq-band {
-  position: absolute; background: linear-gradient(90deg, #c42c14 0%, #e6361d 35%, #f2553a 50%, #e6361d 65%, #c42c14 100%);
-  opacity: .9;
-}
-.bq-band-v { top: 0; bottom: 0; right: 22%; width: 22px; }
-.bq-band-h { left: 0; right: 0; bottom: 26%; height: 22px; background: linear-gradient(180deg, #c42c14 0%, #e6361d 35%, #f2553a 50%, #e6361d 65%, #c42c14 100%); }
 .bq-hero-inner {
   position: relative; max-width: 1160px; margin: 0 auto; padding: 0 20px;
   display: grid; gap: 30px;
