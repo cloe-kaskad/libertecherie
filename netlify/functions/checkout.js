@@ -9,9 +9,11 @@
 // VARIABLE D'ENVIRONNEMENT À DÉFINIR DANS NETLIFY (compte Stripe d'Itada Studio)
 //   STRIPE_SECRET_KEY   sk_test_… pour tester, sk_live_… pour vendre
 //   SITE_URL            optionnel, défaut https://libertecherie.paris
+//   AIRTABLE_TOKEN_BOUTIQUE   voir netlify/lib/stock.js (vérification du stock avant paiement)
 // ────────────────────────────────────────────────────────────────────────
 
 const catalogue = require('../../assets/boutique-catalogue.json');
+const stock = require('../lib/stock');
 
 const produits = Object.fromEntries(catalogue.produits.map((p) => [p.id, p]));
 const packs = Object.fromEntries(catalogue.packs.map((b) => [b.id, b]));
@@ -91,6 +93,22 @@ exports.handler = async (event) => {
   }
   if (!line_items.length) return reponse(400, { error: 'Votre panier est vide.' });
 
+  // Stock : on revérifie juste avant le paiement (quelqu'un a pu acheter la dernière pièce entre-temps).
+  const besoin = stock.besoins(lignes);
+  if (stock.jeton()) {
+    try {
+      const m = stock.manque(besoin, await stock.lireStock());
+      if (m) {
+        const msg = m.restant === 0
+          ? `« ${m.article} » vient d'être épuisé. Retirez-le du panier pour continuer.`
+          : `Il ne reste que ${m.restant} « ${m.article} ». Ajustez la quantité pour continuer.`;
+        return reponse(409, { error: msg, stock: { ref: m.ref, restant: m.restant } });
+      }
+    } catch (e) {
+      console.error('stock', e.message); // Airtable indisponible : on laisse passer, le décompte se fera après paiement
+    }
+  }
+
   // Envoi : France uniquement. Tarif courrier si le panier ne contient que des cartes postales, sinon Colissimo.
   const retrait = panier.livraison === 'retrait';
   const courrier = catalogue.livraison.courrier;
@@ -113,7 +131,7 @@ exports.handler = async (event) => {
       },
     },
     phone_number_collection: { enabled: 'true' },
-    metadata: { livraison: retrait ? 'retrait' : leger ? 'courrier' : 'colissimo', source: 'boutique-libertecherie' },
+    metadata: { stock: Object.entries(besoin).map(([r, n]) => `${r}:${n}`).join(',').slice(0, 490), livraison: retrait ? 'retrait' : leger ? 'courrier' : 'colissimo', source: 'boutique-libertecherie' },
     payment_intent_data: { description: 'Boutique Liberté, Chérie !' },
   };
   if (!retrait) session.shipping_address_collection = { allowed_countries: { 0: 'FR' } };

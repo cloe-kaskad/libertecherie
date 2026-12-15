@@ -168,7 +168,8 @@
           ],
           "aide": "Coupe femme. Entre deux tailles, prenez la plus grande."
         }
-      ]
+      ],
+      "stock": "tshirt-{0}"
     },
     {
       "id": "carte",
@@ -264,7 +265,8 @@
       "contenu": [
         {
           "id": "tshirt",
-          "qte": 1
+          "qte": 1,
+          "stock": "tshirt-{0}"
         },
         {
           "id": "chaussettes",
@@ -355,5 +357,6 @@
         "affiche-1"
       ]
     }
-  ]
+  ],
+  "_stock": "Chaque article est relié à une ligne de la table Airtable « Boutique · Stock » par sa référence : le champ stock du produit (par défaut son id). {0} est remplacé par le premier choix (la taille du t-shirt)."
 }

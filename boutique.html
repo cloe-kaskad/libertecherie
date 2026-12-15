@@ -31,7 +31,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="icon" type="image/jpeg" href="assets/img/favicon.jpg">
 <link rel="apple-touch-icon" href="assets/img/favicon.jpg">
 <link rel="stylesheet" href="assets/styles.css?v=20261020b">
-<link rel="stylesheet" href="assets/boutique.css?v=20261207">
+<link rel="stylesheet" href="assets/boutique.css?v=20261215">
 </head>
 <!-- La couche saisonnière se règle dans assets/boutique.js (SAISON). Classe posée sur <body> : saison-noel ou saison-hors. -->
 <body class="bq-page saison-noel">
@@ -192,8 +192,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <button type="button" class="bq-fab js-open-cart js-fab" hidden>Voir le panier · <span class="js-fab-total">0,00 €</span></button>
 <div class="bq-toast js-toast" role="status" aria-live="polite"></div>
 
-<!-- Retour de Stripe -->
-<div class="bq-notice js-notice" role="status" hidden></div>
+<!-- Retour de Stripe : confirmation de commande, en fenêtre par-dessus la page -->
+<dialog class="bq-sheet bq-merci" id="merci" aria-labelledby="merci-titre">
+  <div class="bq-merci-inner">
+    <button type="button" class="bq-close js-close-merci" aria-label="Fermer">×</button>
+    <div class="bq-kicker">Commande confirmée</div>
+    <h2 class="bq-merci-title" id="merci-titre" tabindex="-1" autofocus>Merci, Chérie !</h2>
+    <p class="bq-merci-lead">Votre paiement est bien passé et votre commande est enregistrée.</p>
+    <div class="bq-merci-recap js-merci-recap" hidden>
+      <ul class="js-merci-lignes"></ul>
+      <dl class="bq-totals">
+        <div><dt class="js-merci-envoi">Livraison</dt><dd class="js-merci-port"></dd></div>
+        <div class="bq-total"><dt>Total payé</dt><dd class="js-merci-total"></dd></div>
+      </dl>
+    </div>
+    <ol class="bq-merci-steps">
+      <li><strong>Tout de suite</strong><span>Un email de confirmation part à l'adresse indiquée au paiement. S'il n'est pas là dans quelques minutes, regardez dans vos indésirables.</span></li>
+      <li><strong>Ensuite</strong><span class="js-merci-suite">On prépare votre commande depuis Paris, et on vous écrit dès qu'elle part.</span></li>
+    </ol>
+    <button type="button" class="bq-btn bq-btn-full js-close-merci">Retour à la boutique</button>
+    <p class="bq-merci-help">Une question sur votre commande ? <a href="mailto:bonjour@libertecherie.paris">bonjour@libertecherie.paris</a></p>
+  </div>
+</dialog>
 
 <!-- Aperçu des deux saisons (visible seulement avec ?apercu=1) -->
 <div class="bq-preview js-preview" hidden>
@@ -246,7 +266,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </footer>
 
-<script src="assets/boutique.js?v=20261205"></script>
+<script src="assets/boutique.js?v=20261215"></script>
 <script src="assets/menu.js"></script>
 <script src="assets/track.js"></script>
 <script src="assets/consent.js"></script>

@@ -41,6 +41,57 @@
   function vendable(it) { return it && (!it.saison || it.saison === saison); }
   function valeurPack(p) { return p.contenu.reduce(function (t, c) { return t + produits[c.id].prix * c.qte; }, 0); }
   function contenuTexte(p) { return p.contenu.map(function (c) { return (c.qte > 1 ? c.qte + ' ' : '') + produits[c.id].nom.toLowerCase() + (c.qte > 1 ? 's' : ''); }).join(' + '); }
+  // ---------- Stock (table Airtable « Boutique · Stock », lue via /api/stock) ----------
+  // STOCK = { référence: pièces | null (illimité) }. Tant qu'il n'est pas chargé, tout est considéré disponible :
+  // la fonction de paiement revérifie de toute façon avant d'encaisser.
+  var STOCK = null, SEUIL = 3;
+  function refDe(modele, choix) { return String(modele).replace(/\{(\d+)\}/g, function (m, i) { return (choix && choix[i]) || ''; }); }
+  function modeleDe(c) { return c.stock || (produits[c.id] && produits[c.id].stock) || c.id; }
+  function composants(it) { return it.contenu ? it.contenu.map(function (c) { return { modele: modeleDe(c), qte: c.qte }; }) : [{ modele: it.stock || it.id, qte: 1 }]; }
+  function dispo(ref) { return !STOCK || !(ref in STOCK) || STOCK[ref] === null ? Infinity : Math.max(0, STOCK[ref]); }
+  function besoinsDe(lignes) {
+    var out = {};
+    lignes.forEach(function (l) {
+      var it = item(l.id); if (!it) return;
+      composants(it).forEach(function (c) { var r = refDe(c.modele, l.choix); out[r] = (out[r] || 0) + c.qte * l.qte; });
+    });
+    return out;
+  }
+  // Nombre d'unités encore vendables d'un article (toutes tailles confondues pour le t-shirt)
+  function capacite(it) {
+    return composants(it).reduce(function (m, c) {
+      var s, idx = c.modele.match(/\{(\d+)\}/);
+      if (idx) {
+        var i = Number(idx[1]), vals = (it.choix && it.choix[i]) ? it.choix[i].valeurs : [];
+        s = vals.reduce(function (t, v) { var ch = []; ch[i] = v; return t + dispo(refDe(c.modele, ch)); }, 0);
+      } else s = dispo(c.modele);
+      return Math.min(m, Math.floor(s / c.qte));
+    }, Infinity);
+  }
+  function badgeStock(it) {
+    var n = capacite(it);
+    if (n === 0) return '<span class="bq-stock is-out">Épuisé</span>';
+    if (n <= SEUIL) return '<span class="bq-stock">Plus que ' + n + '</span>';
+    return '';
+  }
+  // Ce qui manquerait si on ajoutait ces lignes au panier (null si tout va bien)
+  function depassement(lignesEnPlus) {
+    var avant = besoinsDe(cart.lignes), apres = besoinsDe(cart.lignes.concat(lignesEnPlus));
+    for (var ref in apres) {
+      if (apres[ref] > dispo(ref)) return { ref: ref, restant: Math.max(0, dispo(ref) - (avant[ref] || 0)) };
+    }
+    return null;
+  }
+  function messageStock(d) {
+    return d.restant > 0 ? 'Plus que ' + d.restant + ' en stock pour cet article.' : 'Tout le stock disponible est déjà dans votre panier.';
+  }
+  function chargerStock() {
+    return fetch('/api/stock', { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { STOCK = d && d.stock ? d.stock : null; if (catalogue) { renderPacks(); renderGrid(); renderCart(); } })
+      .catch(function () {});
+  }
+
   function choixTexte(it, choix) { return (it.choix || []).map(function (c, i) { return c.nom + ' : ' + (choix[i] || ''); }).join(' · '); }
 
   // ---------- Panier ----------
@@ -59,6 +110,8 @@
   function fraisPort() { return cart.livraison === 'retrait' ? 0 : modeEnvoi().prix; }
 
   function ajouter(id, choix, qte) {
+    var d = depassement([{ id: id, choix: choix || [], qte: qte }]);
+    if (d) return messageStock(d);
     var cle = JSON.stringify(choix || []);
     var ligne = cart.lignes.filter(function (l) { return l.id === id && JSON.stringify(l.choix || []) === cle; })[0];
     if (ligne) ligne.qte = Math.min(20, ligne.qte + qte);
@@ -68,6 +121,8 @@
     var it = item(id);
     toast((qte > 1 ? qte + ' × ' : '') + it.nom + (qte > 1 ? ' dans votre panier' : ' est dans votre panier'));
     track('boutique_ajout', { produit: id, quantite: qte });
+    renderPacks(); renderGrid();
+    return null;
   }
 
   var toastTimer;
@@ -81,9 +136,9 @@
     var liste = packsVisibles();
     $$('.js-si-packs').forEach(function (el) { el.hidden = liste.length === 0; });
     $('.js-boxes').innerHTML = liste.map(function (b) {
-      var valeur = valeurPack(b);
-      return '<article class="bq-box">' +
-        '<button type="button" class="bq-box-visual js-open-fiche" data-id="' + b.id + '" aria-label="Voir le détail : ' + esc(b.nom) + '">' +
+      var valeur = valeurPack(b), out = capacite(b) === 0;
+      return '<article class="bq-box' + (out ? ' is-out' : '') + '">' +
+        '<button type="button" class="bq-box-visual js-open-fiche" data-id="' + b.id + '" aria-label="Voir le détail : ' + esc(b.nom) + '">' + badgeStock(b) +
           '<img src="' + photo(b.visuel) + '" alt="' + esc(b.nom) + ' : ' + esc(contenuTexte(b)) + '" loading="lazy"></button>' +
         '<div class="bq-box-body">' +
           '<h3 class="bq-box-name">' + esc(b.nom) + '</h3>' +
@@ -95,7 +150,8 @@
           '<div class="bq-box-foot">' +
             '<div><span class="bq-price bq-box-price">' + euros(b.prix) + '</span>' +
             '<span class="bq-was">au lieu de <s>' + euros(valeur) + '</s> à l\'unité</span></div>' +
-            '<button type="button" class="bq-btn js-open-fiche" data-id="' + b.id + '">Composer mon pack</button>' +
+            (out ? '<button type="button" class="bq-btn" disabled>Épuisé</button>'
+                 : '<button type="button" class="bq-btn js-open-fiche" data-id="' + b.id + '">Composer mon pack</button>') +
           '</div>' +
         '</div></article>';
     }).join('');
@@ -104,16 +160,17 @@
   // ---------- Rendu : grille ----------
   function renderGrid() {
     $('.js-grid').innerHTML = catalogue.produits.map(function (p) {
-      var a = p.choix ? 'Choisir' : 'Ajouter';
-      return '<article class="bq-card">' +
-        '<button type="button" class="bq-card-img js-open-fiche" data-id="' + p.id + '" aria-label="Voir la fiche : ' + esc(p.nom) + '">' +
+      var a = p.choix ? 'Choisir' : 'Ajouter', out = capacite(p) === 0;
+      return '<article class="bq-card' + (out ? ' is-out' : '') + '">' +
+        '<button type="button" class="bq-card-img js-open-fiche" data-id="' + p.id + '" aria-label="Voir la fiche : ' + esc(p.nom) + '">' + badgeStock(p) +
           '<img src="' + photo(p.photos[0]) + '" alt="' + esc(p.nom) + '" loading="lazy">' +
           (p.photos[1] ? '<img src="' + photo(p.photos[1]) + '" alt="" loading="lazy" aria-hidden="true">' : '') +
         '</button>' +
         '<h3 class="bq-card-name">' + esc(p.nom) + '</h3>' +
         '<p class="bq-card-court">' + esc(p.court) + '</p>' +
         '<div class="bq-card-foot"><span class="bq-price bq-card-price">' + euros(p.prix) + '</span>' +
-        '<button type="button" class="bq-add js-quick-add" data-id="' + p.id + '" aria-label="' + a + ' : ' + esc(p.nom) + '">' + a + '</button></div>' +
+        (out ? '<button type="button" class="bq-add" disabled>Épuisé</button>'
+             : '<button type="button" class="bq-add js-quick-add" data-id="' + p.id + '" aria-label="' + a + ' : ' + esc(p.nom) + '">' + a + '</button>') + '</div>' +
       '</article>';
     }).join('');
   }
@@ -141,7 +198,16 @@
       : p.details.map(function (d) { return '<dt>' + esc(d[0]) + '</dt><dd>' + esc(d[1]) + '</dd>'; }).join('');
     $('.js-fiche-choix').innerHTML = (p.choix || []).map(function (c, i) {
       return '<fieldset class="bq-options"><legend>' + esc(c.nom) + '</legend><div class="bq-chips">' +
-        c.valeurs.map(function (v) { return '<label><input type="radio" name="choix-' + i + '" value="' + esc(v) + '"><span>' + esc(v) + '</span></label>'; }).join('') +
+        c.valeurs.map(function (v) {
+          var ch = []; ch[i] = v;
+          // un choix est épuisé si une pièce qui dépend de lui (ex. tshirt-{0}) n'est plus disponible
+          var vide = composants(p).some(function (k) {
+            if (k.modele.indexOf('{' + i + '}') === -1) return false;
+            var ref = refDe(k.modele, ch), dansPanier = besoinsDe(cart.lignes)[ref] || 0;
+            return dispo(ref) - dansPanier < k.qte;
+          });
+          return '<label><input type="radio" name="choix-' + i + '" value="' + esc(v) + '"' + (vide ? ' disabled' : '') + '><span>' + esc(v) + (vide ? ' · épuisé' : '') + '</span></label>';
+        }).join('') +
         '</div>' + (c.aide ? '<p class="bq-help">' + esc(c.aide) + '</p>' : '') + '</fieldset>';
     }).join('');
     $('.js-qty').textContent = '1';
@@ -169,7 +235,8 @@
       if (r) choix.push(r.value); else if (!manque) manque = c.nom;
     });
     if (manque) { $('.js-fiche-err').textContent = 'Il manque un choix : ' + manque.toLowerCase() + '.'; return; }
-    ajouter(ficheId, choix, ficheQte);
+    var err = ajouter(ficheId, choix, ficheQte);
+    if (err) { $('.js-fiche-err').textContent = err; return; }
     fermerFiche();
   });
   $('.js-close-fiche').addEventListener('click', fermerFiche);
@@ -192,6 +259,7 @@
   overlay.addEventListener('click', fermerPanier);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drawer.classList.contains('open')) fermerPanier(); });
 
+  var noteRetour = ''; // message affiché dans le panier au retour d'un paiement abandonné
   function renderCart() {
     if (!catalogue) return;
     cart.lignes = cart.lignes.filter(function (l) { return vendable(item(l.id)); });
@@ -225,47 +293,90 @@
     $('.js-subtotal').textContent = euros(st);
     $('.js-shipping').textContent = port ? euros(port) : 'Offert';
     $('.js-total').textContent = euros(st + port);
-    $('.js-cart-err').textContent = '';
+    $('.js-cart-err').textContent = noteRetour;
   }
   $('.js-cart-lines').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-act]'); if (!b) return;
+    noteRetour = '';
     var l = cart.lignes[Number(b.dataset.i)]; if (!l) return;
-    if (b.dataset.act === 'plus') l.qte = Math.min(20, l.qte + 1);
+    if (b.dataset.act === 'plus') {
+      var d = depassement([{ id: l.id, choix: l.choix, qte: 1 }]);
+      if (d) { toast(messageStock(d)); return; }
+      l.qte = Math.min(20, l.qte + 1);
+    }
     if (b.dataset.act === 'moins') l.qte -= 1;
     if (b.dataset.act === 'suppr' || l.qte < 1) cart.lignes.splice(Number(b.dataset.i), 1);
-    save(); renderCart();
+    save(); renderCart(); renderPacks(); renderGrid();
   });
   $$('input[name="livraison"]').forEach(function (r) {
-    r.addEventListener('change', function () { cart.livraison = r.value; save(); renderCart(); });
+    r.addEventListener('change', function () { noteRetour = ''; cart.livraison = r.value; save(); renderCart(); });
   });
 
   // ---------- Commander : Stripe Checkout ----------
   $('.js-checkout').addEventListener('click', function () {
     var btn = this, err = $('.js-cart-err');
-    btn.disabled = true; btn.textContent = 'On prépare le paiement…'; err.textContent = '';
+    btn.disabled = true; btn.textContent = 'On prépare le paiement…'; err.textContent = ''; noteRetour = '';
     track('boutique_commander', { articles: nbArticles(), total: (sousTotal() + fraisPort()) / 100, livraison: cart.livraison });
     fetch('/api/checkout', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ lignes: cart.lignes, livraison: cart.livraison })
     }).then(function (r) { return r.json().then(function (d) { if (!r.ok || !d.url) throw new Error(d.error || ''); return d; }); })
-      .then(function (d) { location.href = d.url; })
+      .then(function (d) { memoriserCommande(); location.href = d.url; })
       .catch(function (e) {
+        chargerStock();
         btn.disabled = false; btn.textContent = 'Commander';
         err.textContent = e.message || 'Le paiement ne répond pas pour l\'instant. Réessayez dans un moment, ou écrivez-nous à bonjour@libertecherie.paris.';
       });
   });
 
   // ---------- Retour de Stripe ----------
+  // Avant de partir payer, on garde une copie du panier : elle sert au récapitulatif affiché au retour.
+  var KEY_CMD = 'lc_commande_en_cours';
+  function memoriserCommande() {
+    try {
+      var mode = cart.livraison === 'retrait' ? 'retrait' : (modeEnvoi() === catalogue.livraison.courrier ? 'courrier' : 'colissimo');
+      localStorage.setItem(KEY_CMD, JSON.stringify({
+        mode: mode, port: fraisPort(), total: sousTotal() + fraisPort(), articles: nbArticles(),
+        lignes: cart.lignes.map(function (l) {
+          var it = item(l.id);
+          return { nom: it.nom, meta: choixTexte(it, l.choix || []) || (it.contenu ? contenuTexte(it) : ''), qte: l.qte, prix: it.prix * l.qte };
+        })
+      }));
+    } catch (e) {}
+  }
+  var SUITE = {
+    colissimo: 'On prépare votre colis depuis Paris. Dès qu\'il part, vous recevez un second email avec le numéro de suivi Colissimo.',
+    courrier: 'Vos cartes partent par courrier depuis Paris. On vous prévient par email le jour de l\'envoi.',
+    retrait: 'On vous écrit dès que votre commande est prête à être retirée à Kaskad République, 5 rue Bouchardon, Paris 10e.'
+  };
+  var merci = $('#merci');
+  function fermerMerci() { if (merci.close) merci.close(); else merci.removeAttribute('open'); }
+  $$('.js-close-merci').forEach(function (b) { b.addEventListener('click', fermerMerci); });
+  merci.addEventListener('click', function (e) { if (e.target === merci) fermerMerci(); });
   function notice() {
-    var c = params.get('commande'), box = $('.js-notice');
-    if (c === 'merci') {
-      cart.lignes = []; save(); renderCart();
-      box.innerHTML = '<div><strong>Merci, Chérie !</strong>Votre commande est bien passée. Un email de confirmation arrive, et on prépare tout depuis Paris.</div>';
-      box.hidden = false; track('boutique_achat', {});
-    } else if (c === 'annulee') {
-      box.innerHTML = '<div><strong>Pas de souci.</strong>Le paiement n\'a pas été fait. Votre panier vous attend, rien n\'a bougé.</div>';
-      box.hidden = false;
+    var c = params.get('commande');
+    if (c !== 'merci' && c !== 'annulee') return;
+    // l'adresse redevient /boutique : un rafraîchissement ne réaffiche pas le message
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (c === 'annulee') {
+      if (cart.lignes.length) { noteRetour = 'Le paiement n\'a pas été fait. Votre panier vous attend, rien n\'a bougé.'; renderCart(); ouvrirPanier(); }
+      return;
     }
+    var cmd = null;
+    try { cmd = JSON.parse(localStorage.getItem(KEY_CMD)); localStorage.removeItem(KEY_CMD); } catch (e) {}
+    cart.lignes = []; save(); renderCart();
+    if (cmd && cmd.lignes && cmd.lignes.length) {
+      $('.js-merci-lignes').innerHTML = cmd.lignes.map(function (l) {
+        return '<li><span><b>' + l.qte + ' × ' + esc(l.nom) + '</b>' + (l.meta ? '<small>' + esc(l.meta) + '</small>' : '') + '</span><em>' + euros(l.prix) + '</em></li>';
+      }).join('');
+      $('.js-merci-envoi').textContent = cmd.mode === 'retrait' ? 'Retrait à Kaskad République' : (cmd.mode === 'courrier' ? 'Envoi par courrier' : 'Livraison Colissimo');
+      $('.js-merci-port').textContent = cmd.port ? euros(cmd.port) : 'Offert';
+      $('.js-merci-total').textContent = euros(cmd.total);
+      $('.js-merci-suite').textContent = SUITE[cmd.mode] || SUITE.colissimo;
+      $('.js-merci-recap').hidden = false;
+    }
+    if (merci.showModal) merci.showModal(); else merci.setAttribute('open', '');
+    track('boutique_achat', cmd ? { total: cmd.total / 100, articles: cmd.articles, livraison: cmd.mode } : {});
   }
 
   // ---------- Délégation des clics ----------
@@ -276,8 +387,13 @@
     t = e.target.closest('.js-quick-add'); if (t) {
       var p = produits[t.dataset.id];
       if (p.choix) { ouvrirFiche(p.id); return; }
-      ajouter(p.id, [], 1); t.classList.add('done'); t.textContent = 'Ajouté ✓';
-      setTimeout(function () { t.classList.remove('done'); t.textContent = 'Ajouter'; }, 1600);
+      var err = ajouter(p.id, [], 1);
+      if (err) { toast(err); return; }
+      var bouton = $('.js-quick-add[data-id="' + p.id + '"]');
+      if (bouton) {
+        bouton.classList.add('done'); bouton.textContent = 'Ajouté ✓';
+        setTimeout(function () { bouton.classList.remove('done'); bouton.textContent = 'Ajouter'; }, 1600);
+      }
     }
   });
 
@@ -296,6 +412,7 @@
       data.produits.forEach(function (p) { produits[p.id] = p; });
       data.packs.forEach(function (b) { packs[b.id] = b; });
       renderPacks(); renderGrid(); renderCart(); notice();
+      chargerStock();
       var cible = params.get('produit'); if (cible && item(cible)) ouvrirFiche(cible);
     })
     .catch(function () {

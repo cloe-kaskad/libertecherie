@@ -33,6 +33,22 @@
   to = "/.netlify/functions/evenements"
   status = 200
 
+# Boutique : GET /api/stock → fonction stock (stock Airtable) ; POST /api/stripe-webhook → fonction stripe-webhook
+[[redirects]]
+  from = "/api/stock"
+  to = "/.netlify/functions/stock"
+  status = 200
+
+[[redirects]]
+  from = "/api/stripe-webhook"
+  to = "/.netlify/functions/stripe-webhook"
+  status = 200
+
+# Boutique : emails de suivi. Toutes les 10 minutes, la fonction suivi-commandes regarde les commandes
+# passées à « Expédiée » ou « Prête au retrait » dans Airtable et prévient la cliente.
+[functions."suivi-commandes"]
+  schedule = "*/10 * * * *"
+
 # Boutique : POST /api/checkout → fonction checkout (Stripe Checkout)
 [[redirects]]
   from = "/api/checkout"
